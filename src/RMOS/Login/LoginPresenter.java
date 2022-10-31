@@ -1,26 +1,25 @@
-package Login;
+package RMOS.Login;
+
+
 
 public class LoginPresenter {
 
-	private LoginView loginView;
-	
-	public LoginPresenter(LoginView loginView) {
+	private LoginView view;
+
+	public LoginPresenter(LoginView view) {
 		super();
-		this.loginView = loginView;
-		
+		this.view = view;
 	}
 	
+
 	public boolean login(LoginModel model)
 	{
 		ILoginValidator loginValidator = new DatabaseLoginValidator();
 		return loginValidator.fetchLoginDetail(model);
 				
 	}
-}
 
-interface ILoginValidator
-{
-	boolean fetchLoginDetail(LoginModel model);
+
 }
 
 class DatabaseLoginValidator implements ILoginValidator{

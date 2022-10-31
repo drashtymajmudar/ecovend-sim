@@ -1,0 +1,5 @@
+package RCM;
+
+public enum RCMState {
+ PRE_SECLECTION,POST_SELECTION,POST_INSERTION
+}
