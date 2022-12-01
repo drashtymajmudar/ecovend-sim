@@ -3,38 +3,67 @@ package RMOS;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import RMOS.AddMachine.AddMachineView;
 import RMOS.Home.HomeView;
 import RMOS.Login.LoginView;
+import RMOS.MonitorMachine.MonitorMachineView;
+import RMOS.SelectMachine.SelectMachineView;
+import RMOS.ViewStatistics.ViewStatisticsView;
+import RMOS.ViewStatisticsTable.ViewStatisticsViewTable;
 
 
-public abstract class RMOSGuiFactory extends JFrame {
+public class RMOSGuiFactory extends JFrame {
 	
-	public RMOSGuiFactory createRMOSView(RMOSViews vw)
+	public static String id;
+	public static SessionCaretaker sessionCaretakerObj;
+	public static SessionOriginator sessionOriginator;
+	public static String title;
+	
+	public RMOSGuiFactory() {
+	}
+	
+	static private RMOSGuiFactory instance_=new RMOSGuiFactory();
+	
+	public static void createRMOSView(RMOSViews vw)
 	{
+		instance_.setTitle("EcoRe");
+		if(instance_!=null)
+		{
+			instance_.dispose();
+		}
 		if(vw==RMOSViews.Home)
 		{
-			return new HomeView();
+			instance_= new HomeView();
 		}
 		else if(vw == RMOSViews.AddMachine)
 		{
-			//return new RMOSAddView();
+			instance_= new AddMachineView();
 		}
-		else if(vw == RMOSViews.MonitorMachine)
+		else if(vw == RMOSViews.SelectMachine)
 		{
-			//return new RMOSMonitorView();
+			instance_= new SelectMachineView();
 		}
 		else if(vw == RMOSViews.Login)
 		{
-			return new LoginView();
+			instance_= new LoginView();
+		}
+		else if(vw == RMOSViews.ViewStatsTable)
+		{
+			instance_= new ViewStatisticsViewTable();			
+		}
+		else if(vw == RMOSViews.ViewStatsGraph)
+		{
+			instance_= new ViewStatisticsView();			
+		}
+		else if(vw == RMOSViews.MonitorMachine)
+		{
+			instance_= new MonitorMachineView(id);			
 		}
 		
-		return null;
 	}
 	
-	public void setRMOSScreen(RMOSViews vw)
-	{
-		
+	static public RMOSGuiFactory instance() {
+		return instance_;
 	}
-	
 
 }

@@ -1,38 +1,31 @@
 package RCM;
 
-import java.awt.EventQueue;
-import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.DataFormatException;
-
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.border.EmptyBorder;
 
-import RMOS.RMOSViews;
-import RMOS.Login.LoginModel;
-import ecoRe.RCM;
+import RCM.Billing.StandardBillBuilder;
+import RCM.EmptyBin.MachineBin;
 
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JCheckBox;
-import javax.swing.JCheckBoxMenuItem;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-
-import java.awt.Checkbox;
-import java.awt.CheckboxGroup;
 import java.awt.Color;
 
+
 public class RCMView extends JFrame {
-//test case not working: 500lb done and no message. machine is notstopped
 	
 	JPanel contentPane;
 	RCMPresenter presenter;
@@ -40,13 +33,13 @@ public class RCMView extends JFrame {
 	JTextField textField;
 	JCheckBox[] chkSelectedMaterials;
 	JTextField[] insertedWeights;
-	CheckboxGroup chkMoney;
+	ButtonGroup chkMoney;
 	JTextArea txtResult;
 	JLabel lblRCM;
 	JLabel lblMoneyType;
 	JLabel lblSelectMaterial_1; 
-	Checkbox chkCash;
-	Checkbox chkCoupon;
+	JRadioButtonMenuItem chkCash;
+	JRadioButtonMenuItem chkCoupon;
 	JLabel lblInsert;
 	JButton btnDone; 
 	JButton btnClaimCash; 
@@ -58,11 +51,13 @@ public class RCMView extends JFrame {
 	JButton btnFinishedSelection;
 	JLabel lblCapacityStatus;
 	JLabel lblMoneyStatus;
-		
-	public RCMView() {
+	EmptyBinCommand emptyCommand;
+	PaymentProcessTemplate templateObj;
+	
+	public RCMView(RCM rcmMat) {
 				
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setBounds(100, 100, 550, 550);
+		setBounds(100, 100, 700, 550);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 
@@ -78,12 +73,15 @@ public class RCMView extends JFrame {
 		lblSelectMaterial_1 = new JLabel("Select Material:");
 		lblSelectMaterial_1.setBounds(10, 102, 100, 13);
 		
-		chkMoney = new CheckboxGroup(); 
-		chkCash = new Checkbox("Cash",chkMoney,true);
-		chkCash.setBounds(162, 147, 55, 21);		
-		
-		chkCoupon = new Checkbox("Coupon",chkMoney,true);
+		chkMoney=new ButtonGroup();
+		chkCash = new JRadioButtonMenuItem("Cash"); 
+		chkCash.setBounds(162, 147, 55, 21);	
+		chkCash.setActionCommand("Cash");
+		chkCoupon = new JRadioButtonMenuItem("Coupon");
 		chkCoupon.setBounds(229, 147, 93, 21);
+		chkCash.setActionCommand("Coupon");
+		chkMoney.add(chkCash);
+		chkMoney.add(chkCoupon);
 		
 		btnFinishedSelection = new JButton("Finished Selection");
 		btnFinishedSelection.setBounds(204, 174, 150, 21);
@@ -105,9 +103,11 @@ public class RCMView extends JFrame {
 		if(performValidation())
 		{
 			Transaction transObj=setTransactionObject();
-			rcmMachine.setCurrentBill(presenter.createBill(transObj));  
+			StandardBillBuilder bldr=new StandardBillBuilder();
+			rcmMachine.setCurrentBill(bldr.getBill(this.rcmMachine, transObj));
 			updateMachineState(RCMState.POST_INSERTION);
 			updateResult();
+
 		}});
 		
 		txtResult = new JTextArea();
@@ -118,12 +118,9 @@ public class RCMView extends JFrame {
 		btnClaimCash.setBounds(40, 470, 100, 21);
 		btnClaimCash.addActionListener((ActionEvent e) -> 
 		{
-			JOptionPane.showMessageDialog(this,
-				    "This is cash of $"+this.rcmMachine.getCurrentBill().getTotalAmount(),
-				    "Claim your money.",
-				    JOptionPane.PLAIN_MESSAGE);
-			presenter.updateRCMAmount(chkCash.getState());
-			presenter.updateRCMCapacity();
+			templateObj=new CashPayment();
+			templateObj.view=this;
+			templateObj.processPayment();
 			updateMachineState(RCMState.PRE_SECLECTION);
 		});
 		btnClaimCash.setEnabled(false);
@@ -132,12 +129,9 @@ public class RCMView extends JFrame {
 		btnClaimCoupon.setBounds(190, 470, 120, 21);
 		btnClaimCoupon.addActionListener((ActionEvent e) -> 
 		{
-			JOptionPane.showMessageDialog(this,
-				    "This is coupon of $"+this.rcmMachine.getCurrentBill().getTotalAmount(),
-				    "Claim your money.",
-				    JOptionPane.PLAIN_MESSAGE);
-			presenter.updateRCMAmount(chkCash.getState());
-			presenter.updateRCMCapacity();
+			templateObj=new CouponPayment();
+			templateObj.view=this;
+			templateObj.processPayment();
 			updateMachineState(RCMState.PRE_SECLECTION);
 		});
 		btnClaimCoupon.setEnabled(false);
@@ -146,8 +140,7 @@ public class RCMView extends JFrame {
 		btnEmptyMachine.setBounds(340, 470, 130, 21);
 		btnEmptyMachine.addActionListener((ActionEvent e) ->
 		{
-			rcmMachine.setUsedCapacityInWeight(0);
-			updateMachineState(RCMState.PRE_SECLECTION);
+			buttonClicked();
 		});
 				
 		lblMachineStatus = new JLabel("Machine Status:");
@@ -166,7 +159,8 @@ public class RCMView extends JFrame {
 		lblMoneyStatus.setBounds(210, 72, 90, 13);
 		
 		this.presenter=new RCMPresenter(this);
-		initializeRCM();
+		emptyCommand=new EmptyBinCommand();
+		rcmMachine=rcmMat;
 		contentPane.add(lblRCM);
 		contentPane.add(lblId);
 		contentPane.add(lblLocation);
@@ -187,11 +181,18 @@ public class RCMView extends JFrame {
 		contentPane.add(lblCapacityStatus);	
 		contentPane.add(lblMoneyStatus);
 		
+		JLabel lblId_1 = new JLabel(Integer.toString(rcmMachine.getMachineId()));
+		lblId_1.setBounds(95, 23, 45, 13);
+		contentPane.add(lblId_1);
+		
+		JLabel lblLocationValue = new JLabel(rcmMachine.getLocation());
+		lblLocationValue.setBounds(95, 46, 122, 13);
+		contentPane.add(lblLocationValue);
+		
 		updateMachineState(RCMState.PRE_SECLECTION);
 		
 	}
-
-
+	
 	private boolean validateSelection() {
 		double weight;
 		int emptyCount=0;
@@ -205,7 +206,7 @@ public class RCMView extends JFrame {
 				}
 			}
 			
-			if(emptyCount==chkSelectedMaterials.length || chkMoney.getSelectedCheckbox()==null)
+			if(emptyCount==chkSelectedMaterials.length || chkMoney.getSelection()==null)
 			{
 				throw new Exception();
 			}
@@ -224,40 +225,41 @@ public class RCMView extends JFrame {
 	private void updateMachineState(RCMState state) {
 		if(state==RCMState.PRE_SECLECTION)
 		{
-			if(rcmMachine.getMoneyBalance()>0 && rcmMachine.getUsedCapacityInWeight()<rcmMachine.getCapacityInWeight())
+			if(rcmMachine.getMoneyBalance()>0 && rcmMachine.getBin().getUsedCapacityInWeight()<rcmMachine.getBin().getCapacityInWeight())
 			{
 				enableSelection(true,true);
 				enableInsertion(false,true);
 				allowPayment(false);
-				btnEmptyMachine.setEnabled(false);
+				btnEmptyMachine.setEnabled(emptyCommand.enable(false));
 				lblMoneyStatus.setText("");
+				lblCapacityStatus.setText("");
 			}
-			else if(rcmMachine.getMoneyBalance()==0 && rcmMachine.getUsedCapacityInWeight()<rcmMachine.getCapacityInWeight())
+			else if(rcmMachine.getMoneyBalance()==0 && rcmMachine.getBin().getUsedCapacityInWeight()<rcmMachine.getBin().getCapacityInWeight())
 			{
 				enableSelection(true,true);
 				enableInsertion(false,true);
 				allowPayment(false);
-				btnEmptyMachine.setEnabled(false);
+				btnEmptyMachine.setEnabled(emptyCommand.enable(false));
 				lblMoneyStatus.setText("No cash. Only coupons available.");
+				lblCapacityStatus.setText("");
 			}
-			else if(rcmMachine.getUsedCapacityInWeight() == rcmMachine.getCapacityInWeight() && rcmMachine.getMoneyBalance()==0)
+			else if(rcmMachine.getBin().getUsedCapacityInWeight() == rcmMachine.getBin().getCapacityInWeight() && rcmMachine.getMoneyBalance()==0)
 			{
 				enableSelection(false,true);
 				enableInsertion(false,true);
 				allowPayment(false);
-				btnEmptyMachine.setEnabled(true);
+				btnEmptyMachine.setEnabled(emptyCommand.enable(true));
 				lblMoneyStatus.setText("No cash. Only coupons available.");
 				lblCapacityStatus.setText("Machine is full.");
 			}
-			else if(rcmMachine.getUsedCapacityInWeight() == rcmMachine.getCapacityInWeight() && rcmMachine.getMoneyBalance()>0)
+			else if(rcmMachine.getBin().getUsedCapacityInWeight() == rcmMachine.getBin().getCapacityInWeight() && rcmMachine.getMoneyBalance()>0)
 			{
 				enableSelection(false,true);
 				enableInsertion(false,true);
 				allowPayment(false);
-				btnEmptyMachine.setEnabled(true);
+				btnEmptyMachine.setEnabled(emptyCommand.enable(true));
 				lblMoneyStatus.setText("");
 				lblCapacityStatus.setText("Machine is full.");
-				
 			}
 		}
 		else if(state==RCMState.POST_SELECTION)
@@ -265,14 +267,14 @@ public class RCMView extends JFrame {
 			enableSelection(false,false);
 			enableInsertion(true,false);
 			allowPayment(false);
-			btnEmptyMachine.setEnabled(false);	
+			btnEmptyMachine.setEnabled(emptyCommand.enable(false));
 		}
 		else if(state==RCMState.POST_INSERTION)
 		{
 			enableSelection(false,false);
 			enableInsertion(false,false);
 			allowPayment(true);
-			btnEmptyMachine.setEnabled(false);
+			btnEmptyMachine.setEnabled(emptyCommand.enable(false));
 		}
 				
 	}
@@ -292,9 +294,9 @@ public class RCMView extends JFrame {
 		if(rcmMachine.getMoneyBalance()==0)
 		{
 			chkCash.setEnabled(false);
-			chkCash.setState(false);
+			chkCash.setSelected(clearFields);
 			chkCoupon.setEnabled(flag);	
-			chkCoupon.setState(true);
+			chkCoupon.setSelected(true);
 		}
 		else
 		{
@@ -304,8 +306,8 @@ public class RCMView extends JFrame {
 			
 		if(clearFields)
 		{
-			chkCash.setState(!clearFields);
-			chkCoupon.setState(!clearFields);	
+			chkCash.setSelected(!clearFields);
+			chkCoupon.setSelected(!clearFields);	
 		}
 		btnFinishedSelection.setEnabled(flag);
 	}
@@ -341,7 +343,7 @@ public class RCMView extends JFrame {
 	{
 		if(flag)
 		{
-			if(chkCash.getState() && rcmMachine.getMoneyBalance()>0 && !(rcmMachine.getMoneyBalance()-rcmMachine.getCurrentBill().getTotalAmount()<0))
+			if(chkCash.isSelected() && rcmMachine.getMoneyBalance()>0 && !(rcmMachine.getMoneyBalance()-rcmMachine.getCurrentBill().getTotalAmount() <0))
 			{
 				btnClaimCash.setEnabled(true);
 				btnClaimCoupon.setEnabled(false);
@@ -357,8 +359,7 @@ public class RCMView extends JFrame {
 			btnClaimCash.setEnabled(false);
 			btnClaimCoupon.setEnabled(false);
 			
-		}
-		
+		}	
 	}
 	
 	private boolean performValidation() {
@@ -368,7 +369,7 @@ public class RCMView extends JFrame {
 		//full capacity				
 		int emptyCount=0;
 		double weightSum=0,costSum=0;
-		double weightDifference=rcmMachine.getCapacityInWeight()-rcmMachine.getUsedCapacityInWeight();
+		double weightDifference=rcmMachine.getBin().getCapacityInWeight()-rcmMachine.getBin().getUsedCapacityInWeight();
 		try 
 		{
 			for(int i=0;i<chkSelectedMaterials.length;i++)
@@ -427,8 +428,8 @@ public class RCMView extends JFrame {
 		txtResult.setText(result);
 	}
 
-	private Transaction setTransactionObject() {
-
+	private Transaction setTransactionObject() 
+	{
 		Transaction transObj=new Transaction();
 		ArrayList<MaterialWeight> materialWeights=new ArrayList<MaterialWeight>(); 
 		MaterialWeight mw;
@@ -456,10 +457,10 @@ public class RCMView extends JFrame {
 				transObj=null;
 			}
 			
-			if(chkMoney.getSelectedCheckbox()!=null && transObj!=null)
+			if(chkMoney.getSelection()!=null && transObj!=null)
 			{
 				money=new Money();
-				money.setTypeName(chkMoney.getSelectedCheckbox().getLabel());
+				money.setTypeName(chkMoney.getSelection().getActionCommand());
 				transObj.setSelectedMoneyType(money);
 			}
 			else
@@ -498,9 +499,7 @@ public class RCMView extends JFrame {
 				chkSelectedMaterials[i]=chk;
 				x+=101; 
 				i++;
-		 }  
-		
-				
+		 }  		
 	}
 	
 	private void showWeightTextBoxes()
@@ -524,6 +523,28 @@ public class RCMView extends JFrame {
 			x+=131;
 			i++;
 		 }  
-			
+	}
+	
+	public void buttonClicked()
+	{
+		emptyCommand.execute(rcmMachine.getBin());
+		updateMachineState(RCMState.PRE_SECLECTION);
+	}
+	
+	class EmptyBinCommand implements Command
+	{
+		EmptyBinCommand(){}
+		public MachineBin execute(MachineBin bin) {
+			bin.setUsedCapacityInWeight(0);
+			DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss");  
+			LocalDateTime now = LocalDateTime.now();  
+			bin.setLastEmptyDateTime(dtf.format(now));
+			return bin;
+		}
+		
+		public boolean enable(boolean state)
+		{
+			return state;
+		}
 	}
 }

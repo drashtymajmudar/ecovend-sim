@@ -1,6 +1,6 @@
 package RMOS.Login;
 
-
+import java.util.HashMap;
 
 public class LoginPresenter {
 
@@ -15,10 +15,8 @@ public class LoginPresenter {
 	public boolean login(LoginModel model)
 	{
 		ILoginValidator loginValidator = new DatabaseLoginValidator();
-		return loginValidator.fetchLoginDetail(model);
-				
+		return loginValidator.fetchLoginDetail(model);			
 	}
-
 
 }
 
@@ -27,7 +25,18 @@ class DatabaseLoginValidator implements ILoginValidator{
 	@Override
 	public boolean fetchLoginDetail(LoginModel model) {
 		
-		return true;
+		HashMap<String,String> loginMap = new HashMap<String,String>();
+		loginMap.put("test", "test");
+		loginMap.put("abc","abc");
+		
+		if(loginMap.get(model.getUsername()).equals(model.getPassword()))
+		{
+			return true;
+		}
+		else
+		{
+			return false;
+		}
 	}
 
 }

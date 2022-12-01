@@ -1,5 +1,5 @@
 package RMOS;
 
 public enum RMOSViews {
-	Login, Home, AddMachine, MonitorMachine;
+	Login, Home, AddMachine, MonitorMachine, SelectMachine, ViewStatsTable, ViewStatsGraph;
 }
