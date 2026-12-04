@@ -14,6 +14,7 @@ import RCM.IRCMMaterials;
 import RCM.RCM;
 import RCM.RCMView;
 import RCM.RecyclableMaterialsDatabase;
+import RMOS.DatabaseConfig;
 
 
 public class SelectMachinePresenter {
@@ -28,9 +29,7 @@ public class SelectMachinePresenter {
 	public List<RCM> fetchRCMs()
 	{
 		Connection conn1=null;
-		String url1 = "jdbc:mysql://localhost:3306/project";
-		String user = "root";
-		String password = "abcd";
+		
 		String sql="";
 		List<RCM> lstRCM = new ArrayList<RCM>();
 		String qry="SELECT distinct Machine_Id,Location FROM rcm";
@@ -39,7 +38,7 @@ public class SelectMachinePresenter {
 		
 		try {
 			
-			conn1=DriverManager.getConnection(url1, user, password);
+			conn1=DriverManager.getConnection(DatabaseConfig.URL, DatabaseConfig.USER, DatabaseConfig.PASSWORD);
 			
 			if (conn1!=null) 
 			{

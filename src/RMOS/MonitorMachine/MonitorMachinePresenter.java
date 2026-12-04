@@ -19,6 +19,7 @@ import RCM.IRCMMaterials;
 import RCM.RCM;
 import RCM.RCMView;
 import RCM.RecyclableMaterialsDatabase;
+import RMOS.DatabaseConfig;
 
 
 public class MonitorMachinePresenter {
@@ -45,12 +46,10 @@ public class MonitorMachinePresenter {
 	{
 		Connection conn1=null;
 		try {
-			String url1 = "jdbc:mysql://localhost:3306/project";
-			String user = "root";
-			String password = "abcd";
+			
 			String sql="";
 			String material_rate="";
-			conn1=DriverManager.getConnection(url1, user, password);
+			conn1=DriverManager.getConnection(DatabaseConfig.URL, DatabaseConfig.USER, DatabaseConfig.PASSWORD);
 			Statement st;
 			if (conn1!=null) 
 			{
@@ -69,9 +68,7 @@ public class MonitorMachinePresenter {
 
 	public RCM fetchMachineDetails() {
 		Connection conn1=null;
-		String url1 = "jdbc:mysql://localhost:3306/project";
-		String user = "root";
-		String password = "abcd";
+		
 		String sql="";
 		String materials="";
 
@@ -82,7 +79,7 @@ public class MonitorMachinePresenter {
 		
 		try {
 
-			conn1=DriverManager.getConnection(url1, user, password);
+			conn1=DriverManager.getConnection(DatabaseConfig.URL, DatabaseConfig.USER, DatabaseConfig.PASSWORD);
 
 			if (conn1!=null) 
 			{

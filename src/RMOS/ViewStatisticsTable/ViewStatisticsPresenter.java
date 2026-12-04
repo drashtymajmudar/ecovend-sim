@@ -15,7 +15,7 @@ import RCM.RCM;
 import RCM.RCMView;
 import RCM.RecyclableMaterialsDatabase;
 import RMOS.WeightDataPoint;
-
+import RMOS.DatabaseConfig;
 
 public class ViewStatisticsPresenter {
 
@@ -28,9 +28,7 @@ public class ViewStatisticsPresenter {
 
 	public List<WeightDataPoint> fetchWeightGraphDetails() {
 		Connection conn1=null;
-		String url1 = "jdbc:mysql://localhost:3306/project";
-		String user = "root";
-		String password = "abcd";
+		
 		String sql="";
 		List<WeightDataPoint> data = new ArrayList<WeightDataPoint>();
 		String qry="select machine_id, sum(weight) as total_weight, week(Date) as week from project.billlog group by machine_id,week(Date) order by week";
@@ -39,8 +37,10 @@ public class ViewStatisticsPresenter {
 		
 		try {
 			
-			conn1=DriverManager.getConnection(url1, user, password);
-			
+			conn1= DriverManager.getConnection(
+				    DatabaseConfig.URL,
+				    DatabaseConfig.USER,
+				    DatabaseConfig.PASSWORD);
 			if (conn1!=null) 
 			{
 				st = conn1.createStatement();
