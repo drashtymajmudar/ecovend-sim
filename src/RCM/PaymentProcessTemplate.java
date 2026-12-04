@@ -3,6 +3,7 @@ package RCM;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import RMOS.DatabaseConfig;
 
 abstract class PaymentProcessTemplate
 {  
@@ -26,11 +27,9 @@ abstract class PaymentProcessTemplate
 	{
 		Connection conn1=null;
 		try {
-			String url1 = "jdbc:mysql://localhost:3306/project";
-			String user = "root";
-			String password = "abcd";
+			
 			String sql="";
-			conn1=DriverManager.getConnection(url1, user, password);
+			conn1=DriverManager.getConnection(DatabaseConfig.URL, DatabaseConfig.USER, DatabaseConfig.PASSWORD);
 			Statement st;
 			if (conn1!=null) 
 			{
