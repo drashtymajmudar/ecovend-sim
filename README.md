@@ -34,12 +34,12 @@ A Java desktop simulation of an automated Recycling Center Machine (**RCM**) and
 
 | Screen / View | Preview |
 | :--- | :---: |
-| **Login** | ![Screenshot 1](assets/screenshots/Screenshot%202026-12-07%20185008.png) |
-| **Recycling Monitoring System** | ![Screenshot 2](assets/screenshots/Screenshot%202026-12-07%20185126.png) |
-| **Add a Recycling Centre Machine** | ![Screenshot 3](assets/screenshots/Screenshot%202026-12-07%20185251.png) |
-| **Recycling transaction** | ![Screenshot 4](assets/screenshots/Screenshot%202026-12-07%20185356.png) |
-| **Configure an RCM** | ![Screenshot 5](assets/screenshots/Screenshot%202026-12-07%20185529.png) |
-| **View Statistics** | ![Screenshot 6](assets/screenshots/Screenshot%202026-12-07%20185645.png) |
+| **Login** | ![image alt](https://github.com/drashtymajmudar/ecovend-sim/blob/e6eff4956723a8eeccfcb286385fd3905411655d/assets/Screenshot%202026-12-07%20185008.png) |
+| **Recycling Monitoring System** | ![image alt](https://github.com/drashtymajmudar/ecovend-sim/blob/e6eff4956723a8eeccfcb286385fd3905411655d/assets/Screenshot%202026-12-07%20185126.png) |
+| **Add a Recycling Centre Machine** | ![image alt](https://github.com/drashtymajmudar/ecovend-sim/blob/e6eff4956723a8eeccfcb286385fd3905411655d/assets/Screenshot%202026-12-07%20185251.png) |
+| **Recycling transaction** | ![image alt](https://github.com/drashtymajmudar/ecovend-sim/blob/e6eff4956723a8eeccfcb286385fd3905411655d/assets/Screenshot%202026-12-07%20185356.png) |
+| **Configure an RCM** | ![image alt](https://github.com/drashtymajmudar/ecovend-sim/blob/e6eff4956723a8eeccfcb286385fd3905411655d/assets/Screenshot%202026-12-07%20185529.png) |
+| **View Statistics** | ![image alt](https://github.com/drashtymajmudar/ecovend-sim/blob/e6eff4956723a8eeccfcb286385fd3905411655d/assets/Screenshot%202026-12-07%20185645.png) |
 
 ---
 
