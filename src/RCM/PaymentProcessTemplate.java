@@ -13,7 +13,7 @@ abstract class PaymentProcessTemplate
 		boolean isFull;
 		double currentWeight=view.rcmMachine.getBin().getUsedCapacityInWeight();
 		view.rcmMachine.getBin().setUsedCapacityInWeight(currentWeight+view.rcmMachine.getCurrentBill().getTotalWeight());  //needs validation
-		if(view.rcmMachine.getBin().getUsedCapacityInWeight()==view.rcmMachine.getBin().getCapacityInWeight())
+		if(view.rcmMachine.getBin().getUsedCapacityInWeight()>=view.rcmMachine.getBin().getCapacityInWeight())
 		{
 			return true;
 		}
