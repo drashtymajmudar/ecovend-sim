@@ -45,7 +45,7 @@ A Java desktop simulation of an automated Recycling Center Machine (**RCM**) and
 
 ## Demonstration Video
 
-[![EcoVend-Sim Demo](https://github.com/drashtymajmudar/ecovend-sim/blob/e6eff4956723a8eeccfcb286385fd3905411655d/assets/Screenshot%202026-12-07%20185008.png)](https://youtu.be/G2m8e4UyNNs?si=Ed3wRZbN6E8zZAk0)
+[![EcoVend-Sim Demo](https://img.youtube.com/vi/0g1k5J6z2xM/0.jpg)](https://youtu.be/G2m8e4UyNNs?si=Ed3wRZbN6E8zZAk0)
 
 ## Key Features
 
